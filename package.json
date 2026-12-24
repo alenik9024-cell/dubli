@@ -1,0 +1,1 @@
+{"name":"envycrm-duplicates","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test","check":"node --check src/core.js && node --check server.cjs && node --check public/app.js"},"engines":{"node":">=20"}}

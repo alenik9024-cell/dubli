@@ -17,6 +17,17 @@
   function frame() { return '<iframe src="' + APP_URL + '" style="width:100%;height:calc(100vh - 20px);min-height:720px;border:0" allow="clipboard-read; clipboard-write"></iframe>'; }
   function openApp() {
     var w = window.EnvyCrmWidget; if (!w) return; var content = frame();
+    function sendContext(target) {
+      var dealPromise = typeof w.getDeal === 'function' ? w.getDeal() : Promise.resolve(null);
+      var clientPromise = typeof w.getClientValues === 'function' ? w.getClientValues() : Promise.resolve(null);
+      Promise.all([dealPromise, clientPromise]).then(function (values) {
+        target.postMessage({type:'envycrm-duplicates:context', payload:{deal:values[0], client:values[1]}}, 'https://alenik9024-cell.github.io');
+      }).catch(function (error) {
+        target.postMessage({type:'envycrm-duplicates:context-error', error:String(error && error.message || error)}, 'https://alenik9024-cell.github.io');
+      });
+    }
+    function onReady(event) { if (event.origin !== 'https://alenik9024-cell.github.io') return; if (event.data && event.data.type === 'envycrm-duplicates:ready') sendContext(event.source); }
+    window.addEventListener('message', onReady, false);
     try {
       if (typeof w.openPage === 'function') { var result = w.openPage({content: content}); if (result && typeof result.catch === 'function') result.catch(function () { if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180}); }); }
       else if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180});

@@ -1,3 +1,38 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>EnvyCRM Duplicates</title><script src="https://cdn.saas-support.com/crm_assets/build/widget/js/envycrmwidget.min.js"></script></head><body><script>
-(function(){'use strict';var w,tries=0;function open(){var url='https://YOUR-HOST.example/duplicates/';var html='<iframe src="'+url+'" style="width:100%;height:calc(100vh - 20px);min-height:720px;border:0"></iframe>';if(window.EnvyCrmWidget.openPage)window.EnvyCrmWidget.openPage({content:html}).catch(function(){window.EnvyCrmWidget.openModal({title:'Поиск дублей',content:html,width:1180});});else window.EnvyCrmWidget.openModal({title:'Поиск дублей',content:html,width:1180});}function init(){w=window.EnvyCrmWidget;if(!w||!w.init){if(tries++<80)return setTimeout(init,250);return;}w.init({'sidebar-item':function(){return[{title:'Поиск дублей',icon:'md-people',clickEventName:'envycrm-duplicates:open',position:['after-section-7'],name:'envycrm-duplicates-sidebar'}];}});window.addEventListener('message',function(e){if(e.data&&e.data.type==='envycrm-duplicates:open')open();});}init();})();
-</script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Поиск дублей EnvyCRM</title>
+  <script src="https://cdn.saas-support.com/crm_assets/build/widget/js/envycrmwidget.min.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  var APP_URL = 'https://alenik9024-cell.github.io/dubli/';
+  var BUTTON_EVENT = 'envycrm-duplicates:open';
+  var BUTTON_NAME = 'envycrm-duplicates-deal-button';
+  var SIDEBAR_NAME = 'envycrm-duplicates-sidebar';
+  var tries = 0;
+  function frame() { return '<iframe src="' + APP_URL + '" style="width:100%;height:calc(100vh - 20px);min-height:720px;border:0" allow="clipboard-read; clipboard-write"></iframe>'; }
+  function openApp() {
+    var w = window.EnvyCrmWidget; if (!w) return; var content = frame();
+    try {
+      if (typeof w.openPage === 'function') { var result = w.openPage({content: content}); if (result && typeof result.catch === 'function') result.catch(function () { if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180}); }); }
+      else if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180});
+    } catch (e) { if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180}); }
+  }
+  function init() {
+    var w = window.EnvyCrmWidget;
+    if (!w || typeof w.init !== 'function') { if (tries++ < 120) return setTimeout(init, 250); document.body.textContent = 'EnvyCRM SDK не загрузился'; return; }
+    w.init({
+      'sidebar-item': function () { return [{title:'Поиск дублей',icon:'md-people',clickEventName:BUTTON_EVENT,position:['first'],name:SIDEBAR_NAME}]; },
+      'deal-btn': function () { return [{title:'Поиск дублей',styles:{color:'#fff','background-color':'#2864e8'},icon:'md-people',clickEventName:BUTTON_EVENT,position:['first'],name:BUTTON_NAME}]; }
+    });
+    window.addEventListener('message', function (event) { if (event.data && event.data.type === BUTTON_EVENT) openApp(); }, false);
+  }
+  init();
+}());
+</script>
+</body>
+</html>

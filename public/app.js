@@ -25,6 +25,17 @@ function receiveContext(payload) {
 }
 window.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'envycrm-duplicates:context') receiveContext(event.data.payload || {});
+  if (event.data && event.data.type === 'envycrm-duplicates:context-error') {
+    source = `Ошибка SDK: ${event.data.error || 'неизвестная ошибка'}`;
+    $('#status').textContent = source;
+  }
 });
-window.parent.postMessage({ type: 'envycrm-duplicates:ready', version: 1 }, '*');
+function requestContext() {
+  source = 'Запрос текущей сделки/клиента…';
+  $('#status').textContent = source;
+  window.parent.postMessage({ type: 'envycrm-duplicates:ready', version: 1 }, '*');
+}
+$('#scan').textContent = 'Обновить данные CRM';
+$('#scan').onclick = requestContext;
 $('#mode').onchange = render; $('#query').oninput = render; render();
+requestContext();

@@ -34,6 +34,7 @@ function requestContext() {
   source = 'Запрос текущей сделки/клиента…';
   $('#status').textContent = source;
   window.parent.postMessage({ type: 'envycrm-duplicates:ready', version: 1 }, '*');
+  setTimeout(() => window.parent.postMessage({ type: 'envycrm-duplicates:ready', version: 1 }, '*'), 1200);
 }
 $('#scan').textContent = 'Обновить данные CRM';
 $('#scan').onclick = requestContext;

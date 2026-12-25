@@ -14,27 +14,27 @@
   var BUTTON_NAME = 'envycrm-duplicates-deal-button';
   var SIDEBAR_NAME = 'envycrm-duplicates-sidebar';
   var tries = 0;
-  function frame() {
-    return '<iframe id="envycrm-duplicates-app" src="' + APP_URL + '" style="width:100%;height:calc(100vh - 20px);min-height:720px;border:0" allow="clipboard-read; clipboard-write"></iframe>' +
-      '<script>(function(){var f=document.getElementById("envycrm-duplicates-app");function send(){try{var w=window.EnvyCrmWidget;if(!w||!f||!f.contentWindow)return;Promise.all([typeof w.getDeal==="function"?w.getDeal():Promise.resolve(null),typeof w.getClientValues==="function"?w.getClientValues():Promise.resolve(null)]).then(function(v){f.contentWindow.postMessage({type:"envycrm-duplicates:context",payload:{deal:v[0],client:v[1]}},"https://alenik9024-cell.github.io");}).catch(function(e){f.contentWindow.postMessage({type:"envycrm-duplicates:context-error",error:String(e&&e.message||e)},"https://alenik9024-cell.github.io");});}catch(e){}}if(f)f.addEventListener("load",send);setTimeout(send,1000);})();<\/script>';
+  function encodeContext(value) {
+    try { return btoa(unescape(encodeURIComponent(JSON.stringify(value)))); } catch (e) { return ''; }
+  }
+  function frame(payload) {
+    var hash = payload ? '#context=' + encodeURIComponent(encodeContext(payload)) : '';
+    return '<iframe src="' + APP_URL + hash + '" style="width:100%;height:calc(100vh - 20px);min-height:720px;border:0" allow="clipboard-read; clipboard-write"></iframe>';
   }
   function openApp() {
-    var w = window.EnvyCrmWidget; if (!w) return; var content = frame();
-    function sendContext(target) {
-      var dealPromise = typeof w.getDeal === 'function' ? w.getDeal() : Promise.resolve(null);
-      var clientPromise = typeof w.getClientValues === 'function' ? w.getClientValues() : Promise.resolve(null);
-      Promise.all([dealPromise, clientPromise]).then(function (values) {
-        target.postMessage({type:'envycrm-duplicates:context', payload:{deal:values[0], client:values[1]}}, 'https://alenik9024-cell.github.io');
-      }).catch(function (error) {
-        target.postMessage({type:'envycrm-duplicates:context-error', error:String(error && error.message || error)}, 'https://alenik9024-cell.github.io');
-      });
-    }
-    function onReady(event) { if (event.origin !== 'https://alenik9024-cell.github.io') return; if (event.data && event.data.type === 'envycrm-duplicates:ready') sendContext(event.source); }
-    window.addEventListener('message', onReady, false);
-    try {
-      if (typeof w.openPage === 'function') { var result = w.openPage({content: content}); if (result && typeof result.catch === 'function') result.catch(function () { if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180}); }); }
-      else if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180});
-    } catch (e) { if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180}); }
+    var w = window.EnvyCrmWidget; if (!w) return;
+    var dealPromise = typeof w.getDeal === 'function' ? w.getDeal() : Promise.resolve(null);
+    var clientPromise = typeof w.getClientValues === 'function' ? w.getClientValues() : Promise.resolve(null);
+    Promise.all([dealPromise, clientPromise]).then(function (values) {
+      var content = frame({deal: values[0], client: values[1]});
+      try {
+        if (typeof w.openPage === 'function') { var result = w.openPage({content: content}); if (result && typeof result.catch === 'function') result.catch(function () { if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180}); }); }
+        else if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180});
+      } catch (e) { if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180}); }
+    }).catch(function (error) {
+      var content = frame({sdk_error: String(error && error.message || error)});
+      if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180});
+    });
   }
   function init() {
     var w = window.EnvyCrmWidget;

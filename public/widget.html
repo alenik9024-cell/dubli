@@ -22,19 +22,23 @@
     return '<iframe src="' + APP_URL + hash + '" style="width:100%;height:calc(100vh - 20px);min-height:720px;border:0" allow="clipboard-read; clipboard-write"></iframe>';
   }
   function openApp() {
-    var w = window.EnvyCrmWidget; if (!w) return;
-    var dealPromise = typeof w.getDeal === 'function' ? w.getDeal() : Promise.resolve(null);
-    var clientPromise = typeof w.getClientValues === 'function' ? w.getClientValues() : Promise.resolve(null);
-    Promise.all([dealPromise, clientPromise]).then(function (values) {
-      var content = frame({deal: values[0], client: values[1]});
+    var w = window.EnvyCrmWidget;
+    if (!w) return;
+    // Открываем окно сразу: getDeal/getClientValues не должны блокировать кнопку.
+    var content = frame(null);
+    function fallback() {
       try {
-        if (typeof w.openPage === 'function') { var result = w.openPage({content: content}); if (result && typeof result.catch === 'function') result.catch(function () { if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180}); }); }
-        else if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180});
-      } catch (e) { if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180}); }
-    }).catch(function (error) {
-      var content = frame({sdk_error: String(error && error.message || error)});
-      if (typeof w.openModal === 'function') w.openModal({title:'Поиск дублей',content:content,width:1180});
-    });
+        if (typeof w.openModal === 'function') return w.openModal({title:'Поиск дублей',content:content,width:1180});
+      } catch (e) {}
+    }
+    try {
+      if (typeof w.openPage === 'function') {
+        var result = w.openPage({content:content});
+        if (result && typeof result.catch === 'function') result.catch(fallback);
+        return;
+      }
+    } catch (e) {}
+    fallback();
   }
   function init() {
     var w = window.EnvyCrmWidget;

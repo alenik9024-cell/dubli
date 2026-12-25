@@ -1,4 +1,4 @@
-import { makeRecords, duplicateGroups } from '../src/core.js';
+import { makeRecords, duplicateGroups } from './src/core.js';
 let records = [];
 let source = 'Ожидание текущей сделки/клиента из CRM';
 const $ = (s) => document.querySelector(s);

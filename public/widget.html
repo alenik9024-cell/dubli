@@ -14,7 +14,10 @@
   var BUTTON_NAME = 'envycrm-duplicates-deal-button';
   var SIDEBAR_NAME = 'envycrm-duplicates-sidebar';
   var tries = 0;
-  function frame() { return '<iframe src="' + APP_URL + '" style="width:100%;height:calc(100vh - 20px);min-height:720px;border:0" allow="clipboard-read; clipboard-write"></iframe>'; }
+  function frame() {
+    return '<iframe id="envycrm-duplicates-app" src="' + APP_URL + '" style="width:100%;height:calc(100vh - 20px);min-height:720px;border:0" allow="clipboard-read; clipboard-write"></iframe>' +
+      '<script>(function(){var f=document.getElementById("envycrm-duplicates-app");function send(){try{var w=window.EnvyCrmWidget;if(!w||!f||!f.contentWindow)return;Promise.all([typeof w.getDeal==="function"?w.getDeal():Promise.resolve(null),typeof w.getClientValues==="function"?w.getClientValues():Promise.resolve(null)]).then(function(v){f.contentWindow.postMessage({type:"envycrm-duplicates:context",payload:{deal:v[0],client:v[1]}},"https://alenik9024-cell.github.io");}).catch(function(e){f.contentWindow.postMessage({type:"envycrm-duplicates:context-error",error:String(e&&e.message||e)},"https://alenik9024-cell.github.io");});}catch(e){}}if(f)f.addEventListener("load",send);setTimeout(send,1000);})();<\/script>';
+  }
   function openApp() {
     var w = window.EnvyCrmWidget; if (!w) return; var content = frame();
     function sendContext(target) {

@@ -23,6 +23,16 @@ function receiveContext(payload) {
   source = `CRM SDK · сделка ${deal?.id || '—'} · клиент ${client?.id || '—'}`;
   render();
 }
+function readHashContext() {
+  const match = location.hash.match(/context=([^&]+)/);
+  if (!match) return;
+  try {
+    const json = decodeURIComponent(escape(atob(decodeURIComponent(match[1]))));
+    const payload = JSON.parse(json);
+    if (payload.sdk_error) { source = `Ошибка SDK: ${payload.sdk_error}`; $('#status').textContent = source; return; }
+    receiveContext(payload);
+  } catch (error) { source = `Ошибка контекста: ${error.message}`; $('#status').textContent = source; }
+}
 window.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'envycrm-duplicates:context') receiveContext(event.data.payload || {});
   if (event.data && event.data.type === 'envycrm-duplicates:context-error') {
@@ -52,4 +62,5 @@ $('#scan').onclick = async () => {
   }
 };
 $('#mode').onchange = render; $('#query').oninput = render; render();
+readHashContext();
 requestContext();

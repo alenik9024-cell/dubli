@@ -36,6 +36,21 @@ function requestContext() {
   window.parent.postMessage({ type: 'envycrm-duplicates:ready', version: 1 }, '*');
 }
 $('#scan').textContent = 'Обновить данные CRM';
-$('#scan').onclick = requestContext;
+$('#scan').onclick = async () => {
+  requestContext();
+  $('#status').textContent = 'Загрузка данных CRM…';
+  try {
+    const r = await fetch('https://steep-water-1968.alenik9024.workers.dev/api/duplicates', { cache: 'no-store' });
+    let body = {};
+    try { body = await r.json(); } catch (_) {}
+    if (!r.ok) throw new Error(body.error || `API HTTP ${r.status}`);
+    records = makeRecords(body);
+    source = `API proxy · клиентов ${body.clients?.length || 0} · сделок ${body.deals?.length || 0} · лидов ${body.leads?.length || 0}`;
+    render();
+  } catch (error) {
+    source = `Ошибка API proxy: ${error.message}`;
+    $('#status').textContent = source;
+  }
+};
 $('#mode').onchange = render; $('#query').oninput = render; render();
 requestContext();

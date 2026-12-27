@@ -40,7 +40,7 @@ $('#scan').onclick = async () => {
   requestContext();
   $('#status').textContent = 'Загрузка данных CRM…';
   try {
-    const r = await fetch('https://envycrm-duplicates.vercel.app/api/duplicates', { cache: 'no-store' });
+    const r = await fetch('https://envycrm-duplicates-api.vercel.app/api/duplicates', { cache: 'no-store' });
     let body = {};
     try { body = await r.json(); } catch (_) {}
     if (!r.ok) throw new Error(body.error || `API HTTP ${r.status}`);
